@@ -6,10 +6,22 @@ on:
 permissions:
   contents: read
 jobs:
+  security_baseline:
+    name: Security baseline
+    uses: cemfirat/repository-governance/.github/workflows/security-baseline.yml@0f5d5016f0a123660a677ef6272e2c048f530f62
+    with:
+      profile: source
+
   preset-structure:
+    needs: security_baseline
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Require actual security baseline success
+        if: needs.security_baseline.result != 'success'
+        run: exit 1
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
